@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Список продуктов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1917;
+    --surface2: #232220;
+    --border: #2e2c29;
+    --text: #f0ede8;
+    --muted: #7a7772;
+    --accent: #d4a853;
+    --accent-dim: rgba(212,168,83,0.12);
+    --danger: #c25c5c;
+    --success: #6aab7a;
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* ---- AUTH PAGE ---- */
+  #auth-page {
+    width: 100%;
+    max-width: 400px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 300;
+    margin-bottom: 40px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 3px;
+    margin-bottom: 28px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9375rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+  }
+
+  .field input::placeholder { color: var(--muted); }
+
+  .btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #0f0e0c;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.99); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .error-msg {
+    background: rgba(194,92,92,0.12);
+    border: 1px solid rgba(194,92,92,0.3);
+    color: var(--danger);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    margin-top: 14px;
+    display: none;
+  }
+
+  /* ---- APP PAGE ---- */
+  #app-page {
+    width: 100%;
+    max-width: 560px;
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .app-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.75rem;
+    color: var(--accent);
+  }
+
+  .app-user {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .logout-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 6px;
+  }
+
+  .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Add product form */
+  .add-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .add-form input {
+    flex: 1;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9375rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .add-form input:focus { border-color: var(--accent); }
+  .add-form input::placeholder { color: var(--muted); }
+
+  .add-form input.qty { width: 90px; flex: none; }
+
+  .add-btn {
+    padding: 12px 20px;
+    background: var(--accent);
+    color: #0f0e0c;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    line-height: 1;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+
+  /* Stats bar */
+  .stats {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .stats span { color: var(--accent); font-weight: 500; }
+
+  /* Product list */
+  .product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .product-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+    animation: fadeUp 0.25s ease;
+  }
+
+  .product-item:hover { border-color: #3d3a36; }
+  .product-item.checked { opacity: 0.45; }
+
+  .check-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    font-size: 11px;
+  }
+
+  .product-item.checked .check-btn {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .check-btn:hover { border-color: var(--success); }
+
+  .product-name {
+    flex: 1;
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  .product-item.checked .product-name { text-decoration: line-through; }
+
+  .product-qty {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .del-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .del-btn:hover { background: rgba(194,92,92,0.15); color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 0;
+    color: var(--muted);
+  }
+
+  .empty-state .icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  .empty-state p { font-size: 0.9rem; }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="auth-page">
+  <div class="logo">🛒 Продукты</div>
+  <div class="logo-sub">Личный список покупок</div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Войти</button>
+      <button class="tab" onclick="switchTab('register')">Регистрация</button>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()">
+    </div>
+
+    <button class="btn" id="auth-btn" onclick="submitAuth()">Войти</button>
+    <div class="error-msg" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- APP PAGE -->
+<div id="app-page">
+  <div class="app-header">
+    <div class="app-title">Мои продукты</div>
+    <div>
+      <div class="app-user" id="user-email"></div>
+      <button class="logout-btn" onclick="logout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="add-form">
+    <input type="text" id="new-name" placeholder="Название продукта..." onkeydown="if(event.key==='Enter')addProduct()">
+    <input type="text" id="new-qty" class="qty" placeholder="Кол-во" value="1">
+    <button class="add-btn" onclick="addProduct()">+</button>
+  </div>
+
+  <div class="stats" id="stats" style="display:none">
+    Всего: <span id="total-count">0</span>&nbsp;&nbsp;
+    Куплено: <span id="checked-count">0</span>&nbsp;&nbsp;
+    Осталось: <span id="left-count">0</span>
+  </div>
+
+  <div class="product-list" id="product-list"></div>
+</div>
+
+<script>
+const API = '';
+let token = localStorage.getItem('token');
+let currentTab = 'login';
+
+// ---- Init ----
+async function init() {
+  if (token) {
+    try {
+      const me = await apiFetch('/auth/me');
+      showApp(me.email);
+      loadProducts();
+    } catch {
+      token = null;
+      localStorage.removeItem('token');
+    }
+  }
+}
+
+// ---- Auth ----
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0) === (tab === 'login'));
+  });
+  document.getElementById('auth-btn').textContent = tab === 'login' ? 'Войти' : 'Зарегистрироваться';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+async function submitAuth() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('auth-btn');
+  const errEl = document.getElementById('auth-error');
+
+  if (!email || !password) { showError(errEl, 'Заполните все поля'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  errEl.style.display = 'none';
+
+  try {
+    const endpoint = currentTab === 'login' ? '/auth/login' : '/auth/register';
+    const data = await apiFetch(endpoint, 'POST', { email, password });
+
+    if (currentTab === 'register') {
+      // Auto-login after register
+      const loginData = await apiFetch('/auth/login', 'POST', { email, password });
+      token = loginData.access_token;
+    } else {
+      token = data.access_token;
+    }
+
+    localStorage.setItem('token', token);
+    const me = await apiFetch('/auth/me');
+    showApp(me.email);
+    loadProducts();
+  } catch (e) {
+    showError(errEl, e.message || 'Ошибка авторизации');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = currentTab === 'login' ? 'Войти' : 'Зарегистрироваться';
+  }
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function showApp(email) {
+  document.getElementById('auth-page').style.display = 'none';
+  document.getElementById('app-page').style.display = 'block';
+  document.getElementById('user-email').textContent = email;
+}
+
+function logout() {
+  token = null;
+  localStorage.removeItem('token');
+  document.getElementById('auth-page').style.display = 'block';
+  document.getElementById('app-page').style.display = 'none';
+  document.getElementById('password').value = '';
+}
+
+// ---- Products ----
+let products = [];
+
+async function loadProducts() {
+  const list = document.getElementById('product-list');
+  list.innerHTML = '<div style="color:var(--muted);text-align:center;padding:40px 0;font-size:.875rem">Загрузка...</div>';
+  try {
+    products = await apiFetch('/products/');
+    renderProducts();
+  } catch {
+    list.innerHTML = '<div style="color:var(--danger);text-align:center;padding:40px 0">Ошибка загрузки</div>';
+  }
+}
+
+function renderProducts() {
+  const list = document.getElementById('product-list');
+  const stats = document.getElementById('stats');
+
+  if (products.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🧺</div><p>Список пуст. Добавьте первый продукт!</p></div>`;
+    stats.style.display = 'none';
+    return;
+  }
+
+  stats.style.display = 'flex';
+  const checked = products.filter(p => p.is_checked).length;
+  document.getElementById('total-count').textContent = products.length;
+  document.getElementById('checked-count').textContent = checked;
+  document.getElementById('left-count').textContent = products.length - checked;
+
+  list.innerHTML = products.map(p => `
+    <div class="product-item ${p.is_checked ? 'checked' : ''}" id="item-${p.id}">
+      <button class="check-btn" onclick="toggleCheck(${p.id}, ${!p.is_checked})" title="${p.is_checked ? 'Снять отметку' : 'Отметить'}">
+        ${p.is_checked ? '✓' : ''}
+      </button>
+      <span class="product-name">${escHtml(p.name)}</span>
+      <span class="product-qty">${escHtml(p.quantity)}</span>
+      <button class="del-btn" onclick="deleteProduct(${p.id})" title="Удалить">✕</button>
+    </div>
+  `).join('');
+}
+
+async function addProduct() {
+  const nameEl = document.getElementById('new-name');
+  const qtyEl = document.getElementById('new-qty');
+  const name = nameEl.value.trim();
+  const quantity = qtyEl.value.trim() || '1';
+
+  if (!name) { nameEl.focus(); return; }
+
+  nameEl.disabled = true;
+  try {
+    const p = await apiFetch('/products/', 'POST', { name, quantity });
+    products.unshift(p);
+    renderProducts();
+    nameEl.value = '';
+    qtyEl.value = '1';
+  } catch { }
+  finally {
+    nameEl.disabled = false;
+    nameEl.focus();
+  }
+}
+
+async function toggleCheck(id, checked) {
+  try {
+    const p = await apiFetch(`/products/${id}`, 'PATCH', { is_checked: checked });
+    const idx = products.findIndex(x => x.id === id);
+    if (idx !== -1) products[idx] = p;
+    renderProducts();
+  } catch { }
+}
+
+async function deleteProduct(id) {
+  const el = document.getElementById(`item-${id}`);
+  if (el) { el.style.opacity = '0.3'; el.style.pointerEvents = 'none'; }
+  try {
+    await apiFetch(`/products/${id}`, 'DELETE');
+    products = products.filter(p => p.id !== id);
+    renderProducts();
+  } catch {
+    if (el) { el.style.opacity = ''; el.style.pointerEvents = ''; }
+  }
+}
+
+// ---- Utils ----
+async function apiFetch(path, method = 'GET', body = null) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (token) opts.headers['Authorization'] = `Bearer ${token}`;
+  if (body) opts.body = JSON.stringify(body);
+
+  const res = await fetch(API + path, opts);
+
+  if (res.status === 204) return null;
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data.detail || `Ошибка ${res.status}`;
+    throw new Error(Array.isArray(msg) ? msg.map(e => e.msg).join(', ') : msg);
+  }
+  return data;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+init();
+</script>
+</body>
+</html>
